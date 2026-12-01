@@ -41,6 +41,7 @@ class MorphologyEnv(PipelineEnv):
         xml_string: str | None = None,
         ctrl_cost_weight: float = 0.2,
         healthy_reward: float = 1.0,
+        d_ctrl_cost_weight: float = 0.0,
         terminate_when_unhealthy: bool = True,
         healthy_z_range: tuple[float, float] = (0.2, 1.0),
         reset_noise_scale: float = 0.1,
@@ -60,7 +61,7 @@ class MorphologyEnv(PipelineEnv):
             'opt.ls_iterations': 4,
         })
 
-        kwargs['n_frames'] = kwargs.get('n_frames', 1)
+        kwargs['n_frames'] = kwargs.get('n_frames', 2)
         super().__init__(sys=sys, backend='mjx', **kwargs)
 
         self._ctrl_cost_weight = ctrl_cost_weight

@@ -369,7 +369,7 @@ def main():
     ckpt_path = args.checkpoint or os.path.join(run_dir, "checkpoints", "final")
 
     env = envs.get_environment(ENV_NAME)
-
+    local_xml_path = DEFAULT_XML
     print(f"Loading policy from {ckpt_path} ...")
     # load_config crashes when a kernel_init_fn is stored as None in the checkpoint
     # JSON (Brax tries KERNEL_INITIALIZER[None] which is a KeyError). Strip those
@@ -402,10 +402,11 @@ def main():
     )
     jit_inference = jax.jit(inference_fn)
     jit_step      = jax.jit(env.step)
+    jit_reset     = jax.jit(env.reset)
 
     rng   = jax.random.PRNGKey(args.seed)
     state = jax.jit(env.reset)(rng)
-    state = state.replace(info={'target_speed': jp.array(args.target_speed)})
+    # state = state.replace(info={'target_speed': jp.array(args.target_speed)})
 
 
     noise_scale = args.noise
@@ -417,17 +418,33 @@ def main():
         if noise_scale > 0.0:
             action = action + jax.random.normal(rng_noise, action.shape) * noise_scale
         next_state = jit_step(state, action)
-        return (next_state, rng), state.pipeline_state
-
+        return (next_state, rng), (state.pipeline_state, action)
     steps = cfg.rollout_steps
-    print(f"Running {steps}-step rollout ...")
-    (_, _), pipeline_states = jax.lax.scan(
-        scan_step, (state, rng), None, length=steps
-    )
+    master_rng = jax.random.PRNGKey(args.seed)
+    for ii in range(cfg.n_samples):
+        master_rng, reset_rng, scan_rng = jax.random.split(master_rng,3)
+        state        = jit_reset(reset_rng)
+        target_speed = float(state.info['target_speed'])
 
-    if args.save_data:
-        _save_data(pipeline_states, env.dt, steps,
-                   os.path.join(run_dir, "data.csv"), env.sys, args.target_speed)
+        # Extract data from rollout and get states
+        (_, _), (pipeline_states, actions) = jax.lax.scan(
+            scan_step, (state, scan_rng), None, length=steps
+        )
+
+        # Save the data into csv for processing and using for analysis and visuals
+        save_data_with_actions(pipeline_states, actions, env.dt, steps,
+                os.path.join(run_dir, f"data_run{ii}_noise01.csv"), env.sys, target_speed, xml_path=local_xml_path )
+
+
+    # steps = cfg.rollout_steps
+    # print(f"Running {steps}-step rollout ...")
+    # (_, _), pipeline_states = jax.lax.scan(
+    #     scan_step, (state, rng), None, length=steps
+    # )
+
+    # if args.save_data:
+    #     _save_data(pipeline_states, env.dt, steps,
+    #                os.path.join(run_dir, "data_run.csv"), env.sys, args.target_speed)
 
     if args.video:
         out = os.path.join(run_dir, "rollout.mp4")
