@@ -165,7 +165,6 @@ def extract_metrics(input_raw, input_foot, input_video, framerate=100):
     """
     Extracts the metrics for the simulated locomotion data
     """
-
     output_matrix = np.zeros((1,8))
     for time in tqdm(range(1,input_raw.shape[-1])):
         if (input_foot[0,0,time-1]==0) and (input_foot[0,0,time]!=0):
@@ -436,12 +435,31 @@ def get_rsquare_matrix_feedback(tot_animal, tot_input_list, tot_output_list, boo
             subjectlin = scipy.stats.linregress(xinput, local_input[line,:,0])
             local_input[line,:,0] = local_input[line,:,0] - (xinput*subjectlin.slope + subjectlin.intercept)
         # Normalization of the outputs
-        if bool_lat:
+        if not bool_lat:
             subjectlin = scipy.stats.linregress(tmp_vel, local_output)
             local_output = local_output - (tmp_vel * subjectlin.slope + subjectlin.intercept)
         else:
             local_output = local_output - np.nanmean(local_output)
         for time in range(n_interp):
+
+            # fig, axs = plt.subplots(1,1,figsize=(3,3))
+            # axs.spines[['top','right']].set_visible(False)
+            # axs.scatter(local_input[:,time,0], local_output, color='m',s=5)
+            # plt.tight_layout()
+            # fig, axs = plt.subplots(1,1,figsize=(3,3))
+            # axs.spines[['top','right']].set_visible(False)
+            # axs.scatter(local_input[:,time,1], local_output, color='m',s=5)
+            # plt.tight_layout()
+            # fig, axs = plt.subplots(1,1,figsize=(3,3))
+            # axs.spines[['top','right']].set_visible(False)
+            # axs.scatter(local_input[:,time,2], local_output, color='m',s=5)
+            # plt.tight_layout()
+            # fig, axs = plt.subplots(1,1,figsize=(3,3))
+            # axs.spines[['top','right']].set_visible(False)
+            # axs.scatter(local_input[:,time,3], local_output, color='m',s=5)
+            # plt.tight_layout()
+
+
             design_mat = np.hstack((np.ones((local_input.shape[0],1)),local_input[:,time,:]))
             if not bool_lat:
                 design_mat_y = design_mat[:,[0,1,2,3,4]]
@@ -454,7 +472,9 @@ def get_rsquare_matrix_feedback(tot_animal, tot_input_list, tot_output_list, boo
                 pred_output = b @ design_mat_y.T
                 gains_diagonal[animal,time,:] = b
                 rsquare_diagonal[animal,time] = a #multilinear_ols_rsquare(design_mat_y, local_output[idx_plot])
-    
+            # print(gains_diagonal[animal,time,:])
+            # print(rsquare_diagonal[animal,time  ])
+            # plt.show()
     return rsquare_diagonal, gains_diagonal
 
 

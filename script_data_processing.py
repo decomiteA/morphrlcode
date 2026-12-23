@@ -17,7 +17,7 @@ n_interp = 11
 str_group = "upperleg_lowrange_d5_dt5_"
 
 input_path = os.path.join(os.getcwd(),'final_runs')
-for seed in range(n_seeds):
+for seed in range(5,n_seeds):
     local_output_path = os.path.join(input_path,f'{str_group}seed_{seed+1}','results')
     os.makedirs(local_output_path, exist_ok=True)
     list_target, list_true = [], []
@@ -30,7 +30,7 @@ for seed in range(n_seeds):
     list_input_body, list_input_self, list_output, list_animal = [], [], [], []
     list_input_stride, list_output_stride, list_animal_stride = [], [] ,[]
     for run in range(n_runs):
-        local_data = pd.read_csv(os.path.join(input_path,f'{str_group}seed_{seed+1}',f'data_run{run}.csv'))
+        local_data = pd.read_csv(os.path.join(input_path,f'{str_group}seed_{seed+1}',f'data_run{run}_noise01.csv'))
         input_data = rotate_6legs_data(reshape_data(local_data))
         #input_data = reshape_data(local_data)
         input_data = compute_velocity_markers(input_data, framerate=1/dt)

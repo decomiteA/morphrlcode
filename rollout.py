@@ -367,8 +367,9 @@ def main():
     run_dir   = os.path.abspath(os.path.join(cfg.runs_dir, args.name))
     os.makedirs(run_dir, exist_ok=True)
     ckpt_path = args.checkpoint or os.path.join(run_dir, "checkpoints", "final")
-
+    local_xml_path = DEFAULT_XML
     env = envs.get_environment(ENV_NAME)
+    local_xml_path = DEFAULT_XML
     local_xml_path = DEFAULT_XML
     print(f"Loading policy from {ckpt_path} ...")
     # load_config crashes when a kernel_init_fn is stored as None in the checkpoint
@@ -403,9 +404,11 @@ def main():
     jit_inference = jax.jit(inference_fn)
     jit_step      = jax.jit(env.step)
     jit_reset     = jax.jit(env.reset)
+    jit_reset     = jax.jit(env.reset)
 
     rng   = jax.random.PRNGKey(args.seed)
     state = jax.jit(env.reset)(rng)
+    # state = state.replace(info={'target_speed': jp.array(args.target_speed)})
     # state = state.replace(info={'target_speed': jp.array(args.target_speed)})
 
 
@@ -418,6 +421,7 @@ def main():
         if noise_scale > 0.0:
             action = action + jax.random.normal(rng_noise, action.shape) * noise_scale
         next_state = jit_step(state, action)
+        return (next_state, rng), (state.pipeline_state, action)
         return (next_state, rng), (state.pipeline_state, action)
     steps = cfg.rollout_steps
     master_rng = jax.random.PRNGKey(args.seed)
