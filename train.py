@@ -17,9 +17,9 @@ from rollout import _render_video, _save_data, _save_data_6, save_data_with_acti
 import warnings
 warnings.filterwarnings('ignore')
 jax.config.update("jax_default_matmul_precision", "tensorfloat32")
-from env import DEFAULT_XML, CONFIG_1_XML, CONFIG_2_XML, CONFIG_3_XML
-ROLLOUT_NOISE_SCALE = 0.0
-
+from env import DEFAULT_XML, CONFIG_1_XML, CONFIG_2_XML, CONFIG_3_XML, LONG_LEG_XML
+ROLLOUT_NOISE_SCALE = 0.01
+_DIR = os.path.dirname(os.path.abspath(__file__))
 
 def parse_args() -> argparse.Namespace:
     cfg = PPOConfig()
@@ -31,24 +31,29 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--seed",        type=int, default=cfg.seed)
     p.add_argument("--num-evals",   type=int, default=cfg.num_evals)
     p.add_argument("--envname", type=str, default=ENV_NAME)
+    p.add_argument("--alphaval", type=float, default=0.8)
+    p.add_argument("--xmlfile", type=str, default=DEFAULT_XML)
     return p.parse_args()
 
 def main():
     args = parse_args()
     cfg = PPOConfig()
     print(args.envname)
-    env = envs.get_environment(args.envname)
+    env = envs.get_environment(args.envname, xml_file=os.path.join(_DIR, f"morphologies/{args.xmlfile}.xml") ,d_ctrl_cost_weight=args.alphaval)
 
-    if args.envname=="custom_ant":
-        local_xml_path = DEFAULT_XML
-    elif args.envname=="custom_horse":
-        local_xml_path = CONFIG_1_XML
-    elif args.envname=="custom_mouse":
-        local_xml_path = CONFIG_2_XML
-    elif args.envname=="custom_monkey":
-        local_xml_path = CONFIG_3_XML
-    elif args.envname=="custom_ant_bis":
-        local_xml_path = DEFAULT_XML
+    # if args.envname=="custom_ant":
+    #     local_xml_path = DEFAULT_XML
+    # elif args.envname=="custom_horse":
+    #     local_xml_path = CONFIG_1_XML
+    # elif args.envname=="custom_mouse":
+    #     local_xml_path = CONFIG_2_XML
+    # elif args.envname=="custom_monkey":
+    #     local_xml_path = CONFIG_3_XML
+    # elif args.envname=="custom_ant_bis":
+    #     local_xml_path = DEFAULT_XML
+    # elif args.envname=="long_leg_ant":
+    #     local_xml_path = LONG_LEG_XML
+    local_xml_path = os.path.join(_DIR, f"morphologies/{args.xmlfile}.xml")
     print(args.envname)
     print(local_xml_path)
     print(f"Observation size : {env.observation_size}")

@@ -1,17 +1,19 @@
 import os, sys 
 import copy, pickle
+import matplotlib
 import numpy as np 
 import scipy.stats
 import matplotlib.pyplot as plt 
+matplotlib.use('TkAgg')
 from utils_analysis import *
 
 output_path = os.path.join('FinalFigures')
 n_seeds = 8
-n_interp = 51
+n_interp = 11
 tot_rsquare_body_lateral, tot_rsquare_self_lateral, tot_avg_speed = np.zeros((1,n_interp)), np.zeros((1,n_interp)), np.zeros((1,1))
 tot_rsquare_body_foreaft, tot_rsquare_self_foreaft = np.zeros((1,n_interp)), np.zeros((1,n_interp))
 for seed in range(n_seeds):
-    input_path = os.path.join(os.getcwd(),'final_runs',f'baseline_smooth_d5_seed_{seed+1}','results')
+    input_path = os.path.join(os.getcwd(),'final_runs',f'baseline_lowrange_d5_dt5_seed_{seed+1}','results_noise')
 
     with open(os.path.join(input_path,'list_animal.pkl'),'rb') as f1:
         list_animal = pickle.load(f1)
@@ -34,14 +36,70 @@ for seed in range(n_seeds):
         tot_input_body = np.concatenate((tot_input_body, list_input_body[run]),axis=0)
         tot_input_self = np.concatenate((tot_input_self, list_input_self[run]),axis=0)
         tot_output = np.concatenate((tot_output, list_output[run]),axis=0)
+    print(tot_input_body.shape)
+
+    idx_plot = np.random.choice(len(tot_input_body),100)
+    fig, axs = plt.subplots(1,1,figsize=(3,3))
+    axs.spines[['top','right']].set_visible(False)
+    axs.scatter(tot_input_self[idx_plot,-1,5], tot_output[idx_plot,4],color='k',s=5,alpha=0.5)
+    axs.scatter(tot_input_body[idx_plot,-1,5], tot_output[idx_plot,4],color='r',s=5,alpha=0.5)
+    plt.tight_layout()
+    plt.show()
+
+    fig, axs = plt.subplots(1,1,figsize=(3,3))
+    axs.spines[['top','right']].set_visible(False)
+    idx_plot = np.random.choice(len(tot_input_body),25)
+    for ii in idx_plot:
+        axs.plot(tot_input_body[ii,:,0],'k',lw=1)
+    axs.plot(np.nanmedian(tot_input_body[:,:,0],axis=0),color='r',lw=2)
+    axs.set_xlabel('relative gait fraction'), axs.set_ylabel('lateral body position')
+    plt.tight_layout()
+
+    fig, axs = plt.subplots(1,1,figsize=(3,3))
+    axs.spines[['top','right']].set_visible(False)
+    idx_plot = np.random.choice(len(tot_input_body),25)
+    for ii in idx_plot:
+        axs.plot(tot_input_self[ii,:,0],'k',lw=1)
+    axs.plot(np.nanmedian(tot_input_self[:,:,0],axis=0),color='r',lw=2)
+    axs.set_xlabel('relative gait fraction'), axs.set_ylabel('foreaft foot position')
+    plt.tight_layout()
+
+    fig, axs = plt.subplots(1,1,figsize=(3,3))
+    axs.spines[['top','right']].set_visible(False)
+    idx_plot = np.random.choice(len(tot_input_body),25)
+    for ii in idx_plot:
+        axs.plot(tot_input_self[ii,:,1],'k',lw=1)
+    axs.plot(np.nanmedian(tot_input_body[:,:,1],axis=0),color='r',lw=2)
+    axs.plot(np.nanmedian(tot_input_self[:,:,1],axis=0),color='r',lw=2)
+    axs.set_xlabel('relative gait fraction'), axs.set_ylabel('foreaft foot position')
+    plt.tight_layout()
+    # plt.show()
+    # sys.exit()
+    fig, axs = plt.subplots(1,1,figsize=(3,3))
+    axs.spines[['top','right']].set_visible(False)
+    axs.plot(tot_input_body[42,:,0], tot_input_body[42,:,1],color='r',lw=2)
+    axs.plot(tot_input_self[42,:,0], tot_input_self[42,:,1],color='k',lw=2)
+    axs.scatter(tot_output[42,0], tot_output[42,1],color='m',s=20)
+    axs.set_aspect('equal')
+    axs.set_xlabel('x-position'), axs.set_ylabel('y-position')
+    plt.tight_layout()
+
+    fig, axs = plt.subplots(1,1,figsize=(3,3))
+    axs.spines[['top','right']].set_visible(False)
+    axs.scatter(tot_output[:,0], tot_output[:,1],color='k',s=1,alpha=0.5)
+    axs.scatter(tot_output[:,3], tot_output[:,4],color='r',s=1,alpha=0.5)
+    axs.set_xlabel('x-position'), axs.set_ylabel('y-position')
+    axs.set_aspect('equal')
+    plt.tight_layout()
+    plt.close('all')
 
     avg_speed = get_avg_speed(tot_animal_data[1:], tot_input_body[1:,:,:])
-    rsquare_body_lateral, gains_body_lateral = get_rsquare_matrix_feedback(tot_animal_data[1:], tot_input_body[1:,:,:], tot_output[1:,:], bool_hind=False, bool_lat=True,n_interp=n_interp)
-    rsquare_self_lateral = get_rsquare_matrix_self(tot_animal_data[1:], tot_input_self[1:,:,:], tot_output[1:,:], bool_hind=False, bool_lat=True,n_interp=n_interp)
+    rsquare_body_lateral, gains_body_lateral = get_rsquare_matrix_feedback(tot_animal_data[1:], tot_input_body[1:,:,:], tot_output[1:,:], bool_hind=True, bool_lat=True,n_interp=n_interp)
+    rsquare_self_lateral = get_rsquare_matrix_self(tot_animal_data[1:], tot_input_self[1:,:,:], tot_output[1:,:], bool_hind=True, bool_lat=True,n_interp=n_interp)
 
 
-    rsquare_body_foreaft, gains_body_foreaft = get_rsquare_matrix_feedback(tot_animal_data[1:], tot_input_body[1:,:,:], tot_output[1:,:], bool_hind=False, bool_lat=False, n_interp=n_interp)
-    rsquare_self_foreaft = get_rsquare_matrix_self(tot_animal_data[1:], tot_input_self[1:,:,:], tot_output[1:,:], bool_hind=False, bool_lat=False,n_interp=n_interp)
+    rsquare_body_foreaft, gains_body_foreaft = get_rsquare_matrix_feedback(tot_animal_data[1:], tot_input_body[1:,:,:], tot_output[1:,:], bool_hind=True, bool_lat=False, n_interp=n_interp)
+    rsquare_self_foreaft = get_rsquare_matrix_self(tot_animal_data[1:], tot_input_self[1:,:,:], tot_output[1:,:], bool_hind=True, bool_lat=False,n_interp=n_interp)
 
 
     tot_rsquare_body_lateral = np.concatenate((tot_rsquare_body_lateral,rsquare_body_lateral),axis=0)
@@ -58,6 +116,22 @@ tot_rsquare_self_lateral = tot_rsquare_self_lateral[1:,:]
 tot_rsquare_body_foreaft = tot_rsquare_body_foreaft[1:,:]
 tot_rsquare_self_foreaft = tot_rsquare_self_foreaft[1:,:]
 tot_avg_speed = tot_avg_speed[1:,:]
+
+fig, axs = plt.subplots(1,1,figsize=(3,3))
+axs.spines[['top','right']].set_visible(False)
+axs.plot(np.nanmean(tot_rsquare_body_lateral, axis=0),color='k',lw=2)
+axs.plot(np.nanmean(tot_rsquare_self_lateral, axis=0),color='r',lw=2)
+plt.tight_layout()
+plt.show()
+# sys.exit()
+
+
+# fig, axs = plt.subplots(1,1,figsize=(3,3))
+# axs.spines[['top','right']].set_visible(False)
+# axs.plot(np.nanmean(rsquare_body_lateral,axis=0),color='k')
+# axs.plot(np.nanmean(rsquare_self_lateral,axis=0),color='r')
+# plt.tight_layout()
+# plt.show()
 
 
 bins_limits = np.linspace(0.5,2,11)
@@ -87,8 +161,9 @@ for bin in range(len(bins_centers)):
     axs[1].plot(np.arange(n_interp),matrix_self_foreaft[bin,:],'r',lw=2)
     axs[0].set_ylim([-0.05,1.05])
     plt.tight_layout()
-plt.show()
-    # fig.savefig(os.path.join(output_path,f'AAAAAA_{bin}.png'),bbox_inches='tight')
+    plt.show()
+
+    fig.savefig(os.path.join(output_path,f'AAAAAA_{bin}.png'),bbox_inches='tight')
 
 
     # diff = rsquare_lateral - rsquare_body
