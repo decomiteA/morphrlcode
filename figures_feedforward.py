@@ -7,7 +7,7 @@ from utils_analysis import *
 import matplotlib.cm as cm
 import warnings
 warnings.filterwarnings('ignore')
-str_group = 'baseline_smooth_d5'
+str_group = 'baseline_lowrange_d5_dt5_mlong'
 output_path = os.path.join(os.getcwd(),'FinalFigures')
 os.makedirs(output_path,exist_ok=True)
 folder_hildebrand = os.path.join(output_path,f'hildebrandfigures_{str_group}')
@@ -18,12 +18,14 @@ list_input_stride, list_output_stride, list_animal_stride = [], [], []
 for seed in range(n_seeds):
     local_input_path = os.path.join(os.getcwd(),'final_runs',f'{str_group}_seed_{seed+1}','results')
     
+    tmp_metrics = np.load(os.path.join(local_input_path,'total_metrics.npy'))
+    # tmp_metrics[:,6] *= 5
 
-    list_metrics_data.append(np.load(os.path.join(local_input_path,'total_metrics.npy')))
+    list_metrics_data.append(tmp_metrics)
     list_phasor_data.append(np.load(os.path.join(local_input_path,'phase_metrics.npy')))
     list_hildebrand.append(np.load(os.path.join(local_input_path,'hildebrand_data.npy')))
     list_speed.append(get_speed(list_metrics_data[-1]))
-
+    print(list_metrics_data[-1].shape)
     with open(os.path.join(local_input_path,'list_input_stride.pkl'),'rb') as f1:
         list_input_stride.append(pickle.load(f1))
     with open(os.path.join(local_input_path,'list_output_stride.pkl'),'rb') as f2:
@@ -31,6 +33,23 @@ for seed in range(n_seeds):
     with open(os.path.join(local_input_path,'list_animal_stride.pkl'),'rb') as f3:
         list_animal_stride.append(pickle.load(f3))
 
+test_data = list_metrics_data[0]
+
+idx_same = np.where((test_data[:,1]==0) & (test_data[:,2]==0))[0]
+
+fig, axs = plt.subplots(1,1,figsize=(3,3))
+axs.spines[['top','right']].set_visible(False)
+axs.scatter(np.abs(test_data[idx_same,6]), np.abs(test_data[idx_same,4]), color='k', s=5, alpha=0.5)
+plt.tight_layout()
+plt.show()
+
+
+# for seed in range(n_seeds):
+#     fig, axs = plt.subplots(1,1,figsize=(3,3))
+#     axs.spines[['top','right']].set_visible(False)
+#     axs.hist(np.abs(list_metrics_data[seed][:,6]),bins=20, density=True)
+#     plt.tight_layout()
+# plt.show()
 
 bins_limits = np.linspace(0.5,2,11)
 bins_centers = bins_limits[0:-1] + (np.mean(np.diff(bins_limits))/2)
@@ -38,7 +57,7 @@ bins_centers = bins_limits[0:-1] + (np.mean(np.diff(bins_limits))/2)
 matrix_length, matrix_duration = np.zeros((n_seeds,len(bins_centers))), np.zeros((n_seeds,len(bins_centers)))
 matrix_length_front, matrix_duration_front = np.zeros((n_seeds,len(bins_centers))), np.zeros((n_seeds,len(bins_centers)))
 
-matrix_binned_hildebrand = np.zeros((n_seeds,len(bins_centers),4,51))
+matrix_binned_hildebrand = np.zeros((n_seeds,len(bins_centers),4,11))
 
 matrix_relative_time = np.zeros((n_seeds, len(bins_centers),3))
 
@@ -69,7 +88,7 @@ for seed in range(n_seeds):
         matrix_binned_hildebrand[seed,bin,:,:] = np.nanmean(local_hildebrand[idx_hildebrand,:,:],axis=0)
     total_data = local_input_stride[0]
     total_metrics_data = local_output_stride[0]
-    total_speed = np.expand_dims(np.nanmean(local_input_stride[0][:,:,2],axis=1),axis=-1)
+    total_speed = np.expand_dims(np.nanmean(local_input_stride[0][:,:,2],axis=1),axis=-1)#*5
     for run in range(1,50):
         local_data = local_input_stride[run]
         local_metrics_data = local_output_stride[run]
@@ -114,8 +133,8 @@ fig.savefig(os.path.join(output_path,f'{str_group}_stride_duration_raw.svg'),bbo
 
 fig, axs = plt.subplots(1,1,figsize=(3,3))
 axs.spines[['top','right']].set_visible(False)
-axs.plot(bins_centers,np.nanmedian(matrix_length,axis=0), color='k',lw=2)
-axs.fill_between(bins_centers, np.nanpercentile(matrix_length,axis=0,q=25),np.nanpercentile(matrix_length,axis=0,q=75),color='k',alpha=0.5)
+axs.plot(bins_centers,np.nanmedian(matrix_length,axis=0), color='m',lw=2)
+axs.fill_between(bins_centers, np.nanpercentile(matrix_length,axis=0,q=25),np.nanpercentile(matrix_length,axis=0,q=75),color='m',alpha=0.25)
 axs.set_xlabel('speed [m/s]'), axs.set_ylabel('stride length [m]')
 plt.tight_layout()
 fig.savefig(os.path.join(output_path,f'{str_group}_stride_length_binned.png'),bbox_inches='tight')
@@ -123,8 +142,8 @@ fig.savefig(os.path.join(output_path,f'{str_group}_stride_length_binned.svg'),bb
 
 fig, axs = plt.subplots(1,1,figsize=(3,3))
 axs.spines[['top','right']].set_visible(False)
-axs.plot(bins_centers,np.nanmedian(matrix_duration,axis=0), color='k',lw=2)
-axs.fill_between(bins_centers, np.nanpercentile(matrix_duration,axis=0,q=25),np.nanpercentile(matrix_duration,axis=0,q=75),color='k',alpha=0.5)
+axs.plot(bins_centers,np.nanmedian(matrix_duration,axis=0), color='m',lw=2)
+axs.fill_between(bins_centers, np.nanpercentile(matrix_duration,axis=0,q=25),np.nanpercentile(matrix_duration,axis=0,q=75),color='m',alpha=0.25)
 axs.set_xlabel('speed [m/s]'), axs.set_ylabel('stride duration [s]')
 plt.tight_layout()
 fig.savefig(os.path.join(output_path,f'{str_group}_stride_duration_binned.png'),bbox_inches='tight')
@@ -166,9 +185,10 @@ fig.savefig(os.path.join(output_path,f'{str_group}_coordination.svg'),bbox_inche
 for bin in range(len(bins_centers)):
     fig, axs = plt.subplots(1,1,figsize=(6,3))
     axs.spines[['top','right']].set_visible(False)
-    axs.pcolormesh(1-np.squeeze(np.nanmean(matrix_binned_hildebrand[:,bin,:,:],axis=0)),cmap=cm.gray)
+    axs.pcolormesh(1-np.squeeze(np.nanmean(matrix_binned_hildebrand[:,bin,:,:],axis=0)),cmap=cm.plasma)
     plt.tight_layout()
     fig.savefig(os.path.join(folder_hildebrand,f'hildebrand_bin{bin}.png'),bbox_inches='tight')
+    fig.savefig(os.path.join(folder_hildebrand,f'hildebrand_bin{bin}.svg'),bbox_inches='tight') 
 
 
 fig, axs = plt.subplots(1,1,figsize=(3,3))
@@ -184,6 +204,9 @@ fig, axs = plt.subplots(1,1,figsize=(3,3))
 axs.spines[['top','right']].set_visible(False)
 axs.plot(bins_centers,np.nanmedian(matrix_duty_cycle,axis=0), color='k', lw=2)
 axs.fill_between(bins_centers,np.nanpercentile(matrix_duty_cycle,axis=0,q=25), np.nanpercentile(matrix_duty_cycle,axis=0,q=75), color='k', alpha=0.5)
+idx_cross = np.where(np.nanmean(matrix_duty_cycle,axis=0)<0.5)[0]
+# print(bins_centers[idx_cross[0]])
+# axs.axvline(bins_centers[idx_cross[0]], color='r', lw=2)
 axs.set_xlabel('speed'), axs.set_ylabel('duty cycle')
 plt.tight_layout()
 fig.savefig(os.path.join(output_path,f'{str_group}_duty_cycle.png'),bbox_inches='tight')
@@ -208,5 +231,11 @@ axs.set_xlabel('speed'), axs.set_ylabel('diagonal contact [%]')
 plt.tight_layout()
 fig.savefig(os.path.join(output_path,f'{str_group}_diagonal_contact.png'),bbox_inches='tight')
 fig.savefig(os.path.join(output_path,f'{str_group}_diagonal_contact.svg'),bbox_inches='tight')
+
+print(matrix_contact_mode.shape)
+tmp_matrix_time = np.zeros((matrix_contact_mode.shape[0], matrix_contact_mode.shape[1]))
+for row in range(tmp_matrix_time.shape[0]):
+    tmp_matrix_time[row,:] = np.arange(tmp_matrix_time.shape[1])
+print(scipy.stats.chatterjeexi(matrix_contact_mode[:,:,2].flatten(), tmp_matrix_time.flatten()))
 
 plt.show()

@@ -13,6 +13,8 @@ ENV_CONFIG1 = "custom_horse"
 ENV_CONFIG2 = "custom_mouse"
 ENV_CONFIG3 = "custom_monkey"
 
+ENV_LONG_LEG = "long_leg_ant"
+
 @dataclass
 class PPOConfig:
     num_envs: int = 8192
@@ -31,7 +33,7 @@ class PPOConfig:
 
     runs_dir: str = "final_runs"
     rollout_steps: int = 10_000
-    n_samples: int = 5
+    n_samples: int = 50
 
     speed_min: float = 0.5    # change range for greater variation in speed, but may require more training time
     speed_max: float = 2.0

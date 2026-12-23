@@ -355,7 +355,7 @@ def parse_args() -> argparse.Namespace:
     # Action noise injects Gaussian noise into policy outputs to simulate real-world variability.
     # This separates feedback vs feedforward R² curves which overlap in deterministic rollouts.
     # To revert: remove --noise from your command, or set --noise 0.0
-    p.add_argument("--noise",          type=float, default=0.0,
+    p.add_argument("--noise",          type=float, default=0.05,
                    help="Std of Gaussian noise added to actions (default: 0.0 = no noise, try 0.1)")
     return p.parse_args()
 
@@ -433,7 +433,7 @@ def main():
 
         # Save the data into csv for processing and using for analysis and visuals
         save_data_with_actions(pipeline_states, actions, env.dt, steps,
-                os.path.join(run_dir, f"data_run{ii}_noise01.csv"), env.sys, target_speed, xml_path=local_xml_path )
+                os.path.join(run_dir, f"data_run{ii}_noise2.csv"), env.sys, target_speed, xml_path=local_xml_path )
 
 
     # steps = cfg.rollout_steps
@@ -446,18 +446,17 @@ def main():
     #     _save_data(pipeline_states, env.dt, steps,
     #                os.path.join(run_dir, "data_run.csv"), env.sys, args.target_speed)
 
-    if args.video:
-        out = os.path.join(run_dir, "rollout.mp4")
-        print(f"Rendering {steps} frames to {out} ...")
-        trajectory = [
-            jax.tree_util.tree_map(lambda x, i=i: x[i], pipeline_states)
-            for i in range(steps)
-        ]
-        _render_video(trajectory, env.dt, out,
-                      width=args.video_width, height=args.video_height,
-                      cam_distance=args.cam_distance, show_axis=args.show_axis,
-                      xml_path=args.xml)
-        print(f"Saved: {out}")
+    # out = os.path.join(run_dir, "rollout_noise001.mp4")
+    # print(f"Rendering {steps} frames to {out} ...")
+    # trajectory = [
+    #     jax.tree_util.tree_map(lambda x, i=i: x[i], pipeline_states)
+    #     for i in range(steps)
+    # ]
+    # _render_video(trajectory, env.dt, out,
+    #                 width=args.video_width, height=args.video_height,
+    #                 cam_distance=args.cam_distance, show_axis=args.show_axis,
+    #                 xml_path=local_xml_path)
+    # print(f"Saved: {out}")
 
 
 if __name__ == "__main__":

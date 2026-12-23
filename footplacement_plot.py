@@ -7,11 +7,11 @@ from utils_analysis import *
 
 output_path = os.path.join('FinalFigures')
 n_seeds = 8
-n_interp = 51
+n_interp = 11
 tot_rsquare_body_lateral, tot_rsquare_self_lateral, tot_avg_speed = np.zeros((1,n_interp)), np.zeros((1,n_interp)), np.zeros((1,1))
 tot_rsquare_body_foreaft, tot_rsquare_self_foreaft = np.zeros((1,n_interp)), np.zeros((1,n_interp))
 for seed in range(n_seeds):
-    input_path = os.path.join(os.getcwd(),'final_runs',f'baseline_smooth_d5_seed_{seed+1}','results')
+    input_path = os.path.join(os.getcwd(),'final_runs',f'baseline_lowrange_d5_dt5_seed_{seed+1}','results_noise')
 
     with open(os.path.join(input_path,'list_animal.pkl'),'rb') as f1:
         list_animal = pickle.load(f1)
@@ -36,12 +36,12 @@ for seed in range(n_seeds):
         tot_output = np.concatenate((tot_output, list_output[run]),axis=0)
 
     avg_speed = get_avg_speed(tot_animal_data[1:], tot_input_body[1:,:,:])
-    rsquare_body_lateral, gains_body_lateral = get_rsquare_matrix_feedback(tot_animal_data[1:], tot_input_body[1:,:,:], tot_output[1:,:], bool_hind=False, bool_lat=True,n_interp=n_interp)
-    rsquare_self_lateral = get_rsquare_matrix_self(tot_animal_data[1:], tot_input_self[1:,:,:], tot_output[1:,:], bool_hind=False, bool_lat=True,n_interp=n_interp)
+    rsquare_body_lateral, gains_body_lateral = get_rsquare_matrix_feedback(tot_animal_data[1:], tot_input_body[1:,:,:], tot_output[1:,:], bool_hind=True, bool_lat=True,n_interp=n_interp)
+    rsquare_self_lateral = get_rsquare_matrix_self(tot_animal_data[1:], tot_input_self[1:,:,:], tot_output[1:,:], bool_hind=True, bool_lat=True,n_interp=n_interp)
 
 
-    rsquare_body_foreaft, gains_body_foreaft = get_rsquare_matrix_feedback(tot_animal_data[1:], tot_input_body[1:,:,:], tot_output[1:,:], bool_hind=False, bool_lat=False, n_interp=n_interp)
-    rsquare_self_foreaft = get_rsquare_matrix_self(tot_animal_data[1:], tot_input_self[1:,:,:], tot_output[1:,:], bool_hind=False, bool_lat=False,n_interp=n_interp)
+    rsquare_body_foreaft, gains_body_foreaft = get_rsquare_matrix_feedback(tot_animal_data[1:], tot_input_body[1:,:,:], tot_output[1:,:], bool_hind=True, bool_lat=False, n_interp=n_interp)
+    rsquare_self_foreaft = get_rsquare_matrix_self(tot_animal_data[1:], tot_input_self[1:,:,:], tot_output[1:,:], bool_hind=True, bool_lat=False,n_interp=n_interp)
 
 
     tot_rsquare_body_lateral = np.concatenate((tot_rsquare_body_lateral,rsquare_body_lateral),axis=0)
@@ -58,6 +58,14 @@ tot_rsquare_self_lateral = tot_rsquare_self_lateral[1:,:]
 tot_rsquare_body_foreaft = tot_rsquare_body_foreaft[1:,:]
 tot_rsquare_self_foreaft = tot_rsquare_self_foreaft[1:,:]
 tot_avg_speed = tot_avg_speed[1:,:]
+
+
+# fig, axs = plt.subplots(1,1,figsize=(3,3))
+# axs.spines[['top','right']].set_visible(False)
+# axs.plot(np.nanmean(rsquare_body_lateral,axis=0),color='k')
+# axs.plot(np.nanmean(rsquare_self_lateral,axis=0),color='r')
+# plt.tight_layout()
+# plt.show()
 
 
 bins_limits = np.linspace(0.5,2,11)

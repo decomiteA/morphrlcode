@@ -39,7 +39,7 @@ def main():
     args = parse_args()
     cfg = PPOConfig()
     print(args.envname)
-    env = envs.get_environment(args.envname, d_ctrl_cost_weight=args.alphaval)
+    env = envs.get_environment(args.envname, xml_file=os.path.join(_DIR, f"morphologies/{args.xmlfile}.xml") ,d_ctrl_cost_weight=args.alphaval)
 
     # if args.envname=="custom_ant":
     #     local_xml_path = DEFAULT_XML

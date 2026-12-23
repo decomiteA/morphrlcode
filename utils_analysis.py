@@ -88,7 +88,7 @@ def compute_velocity_markers(input_data, framerate=100):
     output_data[2:4,:,:] = tmp_data
     return output_data
 
-def get_foot_contact(input_data):
+def get_foot_contact(input_data, dt=1):
     """
     Extracts the foot contact matrix from the raw kinematics data
     """
@@ -108,15 +108,15 @@ def get_foot_contact(input_data):
     diff_leg3 = signal.filtfilt(b,a,diff_leg3)
     diff_leg4 = signal.filtfilt(b,a,diff_leg4)
 
-    max_leg1, _ = signal.find_peaks(diff_leg1, distance=50)
-    max_leg2, _ = signal.find_peaks(diff_leg2, distance=50)
-    max_leg3, _ = signal.find_peaks(diff_leg3, distance=50)
-    max_leg4, _ = signal.find_peaks(diff_leg4, distance=50)
+    max_leg1, _ = signal.find_peaks(diff_leg1, distance=50/dt)
+    max_leg2, _ = signal.find_peaks(diff_leg2, distance=50/dt)
+    max_leg3, _ = signal.find_peaks(diff_leg3, distance=50/dt)
+    max_leg4, _ = signal.find_peaks(diff_leg4, distance=50/dt)
 
-    min_leg1, _ = signal.find_peaks(-diff_leg1, distance=50)
-    min_leg2, _ = signal.find_peaks(-diff_leg2, distance=50)
-    min_leg3, _ = signal.find_peaks(-diff_leg3, distance=50)
-    min_leg4, _ = signal.find_peaks(-diff_leg4, distance=50)
+    min_leg1, _ = signal.find_peaks(-diff_leg1, distance=50/dt)
+    min_leg2, _ = signal.find_peaks(-diff_leg2, distance=50/dt)
+    min_leg3, _ = signal.find_peaks(-diff_leg3, distance=50/dt)
+    min_leg4, _ = signal.find_peaks(-diff_leg4, distance=50/dt)
 
     bool_contact = np.zeros((len(diff_leg1), 4))
     for leg in range(4):
@@ -165,6 +165,7 @@ def extract_metrics(input_raw, input_foot, input_video, framerate=100):
     """
     Extracts the metrics for the simulated locomotion data
     """
+
     output_matrix = np.zeros((1,8))
     for time in tqdm(range(1,input_raw.shape[-1])):
         if (input_foot[0,0,time-1]==0) and (input_foot[0,0,time]!=0):
@@ -356,16 +357,16 @@ def get_io_time_model_fr_self(input_foot, input_raw, line, output_metrics,n_inte
 
 
 
-    fig, axs = plt.subplots(1,1,figsize=(3,3))
-    axs.spines[['top','right']].set_visible(False)
-    axs.plot(input_raw[0,1,time_input1],input_raw[1,1,time_input2], color='r')
-    axs.plot(input_raw[0,2,time_input1],input_raw[1,2,time_input2], color='b')
-    axs.plot(input_raw[0,3,time_input1],input_raw[1,3,time_input2], color='g')
-    axs.plot(input_raw[0,4,time_input1],input_raw[1,4,time_input2], color='m')I
-    axs.scatter(input_foot[0,1,idx_meta+idx_next_fc0[0]+1],input_foot[0,1,idx_meta+idx_next_fc0[0]+1],s=20,color='b')
-    axs.scatter(input_foot[0,3,idx_meta+idx_next_fc1[0]+1],input_foot[0,3,idx_meta+idx_next_fc1[0]+1],s=20,color='m')
-    plt.tight_layout()
-    plt.show()
+    # fig, axs = plt.subplots(1,1,figsize=(3,3))
+    # axs.spines[['top','right']].set_visible(False)
+    # axs.plot(input_raw[0,1,time_input1],input_raw[1,1,time_input2], color='r')
+    # axs.plot(input_raw[0,2,time_input1],input_raw[1,2,time_input2], color='b')
+    # axs.plot(input_raw[0,3,time_input1],input_raw[1,3,time_input2], color='g')
+    # axs.plot(input_raw[0,4,time_input1],input_raw[1,4,time_input2], color='m')
+    # axs.scatter(input_foot[0,1,idx_meta+idx_next_fc0[0]+1],input_foot[0,1,idx_meta+idx_next_fc0[0]+1],s=20,color='b')
+    # axs.scatter(input_foot[0,3,idx_meta+idx_next_fc1[0]+1],input_foot[0,3,idx_meta+idx_next_fc1[0]+1],s=20,color='m')
+    # plt.tight_layout()
+    # plt.show()
 
     ##############
     ### INPUTS ###

@@ -10,10 +10,11 @@ from tqdm import tqdm
 from utils_analysis import *
 import matplotlib.pyplot as plt 
 
-dt = 0.01
+dt = 0.05
+dt_ = 5
 n_seeds, n_runs = 8, 50
-n_interp = 51
-str_group = "baseline_lowrange_d5_nonrg_"
+n_interp = 11
+str_group = "upperleg_lowrange_d5_dt5_"
 
 input_path = os.path.join(os.getcwd(),'final_runs')
 for seed in range(n_seeds):
@@ -35,7 +36,7 @@ for seed in range(n_seeds):
         input_data = compute_velocity_markers(input_data, framerate=1/dt)
         print(input_data.shape)
         
-        foot_contact_matrix = get_foot_contact(input_data)
+        foot_contact_matrix = get_foot_contact(input_data, dt=5)
 
 
         # Getting the foot contact metrics 
@@ -129,10 +130,10 @@ for seed in range(n_seeds):
         diff_leg2 = signal.filtfilt(b,a,diff_leg2)
         diff_leg3 = signal.filtfilt(b,a,diff_leg3)
         diff_leg4 = signal.filtfilt(b,a,diff_leg4)
-        p_1, _ = scipy.signal.find_peaks(diff_leg1, distance=50)
-        p_2, _ = scipy.signal.find_peaks(diff_leg2, distance=50)
-        p_3, _ = scipy.signal.find_peaks(diff_leg3, distance=50)
-        p_4, _ = scipy.signal.find_peaks(diff_leg4, distance=50)
+        p_1, _ = scipy.signal.find_peaks(diff_leg1, distance=50/dt_)
+        p_2, _ = scipy.signal.find_peaks(diff_leg2, distance=50/dt_)
+        p_3, _ = scipy.signal.find_peaks(diff_leg3, distance=50/dt_)
+        p_4, _ = scipy.signal.find_peaks(diff_leg4, distance=50/dt_)
 
         list_duration_1.append(np.nanmean(np.diff(p_1)))
         list_duration_2.append(np.nanmean(np.diff(p_2)))
