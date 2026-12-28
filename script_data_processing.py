@@ -14,7 +14,7 @@ dt = 0.05
 dt_ = 5
 n_seeds, n_runs = 8, 50
 n_interp = 11
-str_group = "upperleg_lowrange_d5_dt5_"
+str_group = "baseline_lowrange_d5_dt5_"
 
 input_path = os.path.join(os.getcwd(),'final_runs')
 for seed in range(5,n_seeds):
